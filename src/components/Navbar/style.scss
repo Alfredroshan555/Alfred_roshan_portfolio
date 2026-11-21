@@ -4,12 +4,13 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid $line;
 
   .header-inner {
+    position: relative;
     height: 64px;
     display: flex;
     align-items: center;
@@ -18,20 +19,22 @@
   }
 
   .wordmark {
-    font-family: $font-mono;
+    font-size: 16px;
     font-weight: 500;
-    font-size: 17px;
     color: $text;
     letter-spacing: -0.01em;
+
+    .accent {
+      color: $text;
+    }
   }
 
   .nav {
     display: none;
-    gap: 32px;
+    gap: 28px;
 
     a {
-      font-size: 15px;
-      font-weight: 500;
+      font-size: 14px;
       color: $muted;
       transition: color 0.15s ease;
 
@@ -44,7 +47,6 @@
       display: flex;
     }
 
-    // Mobile dropdown
     &.open {
       display: flex;
       flex-direction: column;
@@ -55,18 +57,22 @@
       right: 0;
       background: $bg;
       border-bottom: 1px solid $line;
-      padding: 8px 16px 16px;
+      padding: 0 16px 8px;
 
       a {
-        padding: 12px 0;
+        padding: 14px 0;
         border-bottom: 1px solid $line;
         font-size: 16px;
+
+        &:last-child {
+          border-bottom: 0;
+        }
       }
 
       @include small-screen {
         position: static;
         flex-direction: row;
-        gap: 32px;
+        gap: 28px;
         padding: 0;
         border: 0;
         background: none;
@@ -74,7 +80,7 @@
         a {
           padding: 0;
           border: 0;
-          font-size: 15px;
+          font-size: 14px;
         }
       }
     }
@@ -98,15 +104,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: $radius;
-    border: 1px solid $line;
+    border: 0;
     background: transparent;
     color: $text;
-    font-size: 16px;
-
-    &:hover {
-      background: $surface;
-    }
+    font-size: 18px;
   }
 
   .menu-btn {

@@ -36,10 +36,6 @@
     border: 0;
     color: $text;
     text-align: left;
-
-    &:hover .role {
-      color: $accent-text;
-    }
   }
 
   .xp-title {
@@ -50,7 +46,6 @@
     .role {
       font-size: 17px;
       font-weight: 500;
-      transition: color 0.15s ease;
     }
 
     .company {
@@ -74,6 +69,11 @@
       @include small-screen {
         display: inline;
       }
+    }
+
+    .toggle {
+      display: inline-flex;
+      color: $text;
     }
   }
 
@@ -99,7 +99,7 @@
       font-size: 15px;
 
       li::marker {
-        color: $accent-text;
+        color: $subtle;
       }
     }
 

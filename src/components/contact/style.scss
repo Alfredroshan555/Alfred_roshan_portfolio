@@ -26,11 +26,11 @@
     li {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
 
       svg {
-        color: $accent-text;
         flex-shrink: 0;
+        color: $muted;
       }
     }
 
@@ -39,7 +39,8 @@
       word-break: break-all;
 
       &:hover {
-        color: $accent-text;
+        text-decoration: underline;
+        text-underline-offset: 3px;
       }
     }
   }
@@ -50,11 +51,11 @@
     padding: 24px;
     border: 1px solid $line;
     border-radius: $radius;
-    background: $surface;
+    background: transparent;
 
     @include medium-screen {
       grid-template-columns: 1fr 1fr;
-      padding: 32px;
+      padding: 36px;
     }
 
     .btn {
@@ -88,15 +89,15 @@
       font: inherit;
       font-size: 15px;
       color: $text;
-      background: $bg;
+      background: transparent;
       border: 1px solid $line-strong;
       border-radius: $radius;
-      padding: 11px 12px;
+      padding: 12px 14px;
       outline: none;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
       &:focus {
-        border-color: $accent;
+        border-color: $text;
       }
     }
 

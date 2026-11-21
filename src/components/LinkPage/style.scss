@@ -1,0 +1,146 @@
+@import "../style-config/mixins.scss";
+
+.linkpage {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 64px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+
+  @include small-screen {
+    padding-top: 96px;
+  }
+}
+
+.lp-head {
+  text-align: center;
+
+  .lp-avatar {
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 20%;
+    filter: grayscale(1);
+    display: block;
+    margin: 0 auto 20px;
+    border: 1px solid $line-strong;
+  }
+
+  h1 {
+    font-size: 26px;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .lp-role {
+    margin-top: 4px;
+    font-family: $font-mono;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $subtle;
+  }
+
+  .lp-bio {
+    margin: 16px auto 0;
+    max-width: 400px;
+    font-size: 15px;
+  }
+}
+
+.lp-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lp-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 56px;
+  padding: 0 20px;
+  border: 1px solid $line-strong;
+  border-radius: 999px;
+  color: $text;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease,
+    border-color 0.15s ease;
+
+  span {
+    flex: 1;
+    text-align: center;
+  }
+
+  .lp-icon,
+  .lp-arrow {
+    flex-shrink: 0;
+    font-size: 17px;
+  }
+
+  .lp-arrow {
+    color: $subtle;
+    transition: transform 0.15s ease, color 0.15s ease;
+  }
+
+  &:hover {
+    background: $text;
+    color: $bg;
+    border-color: $text;
+
+    .lp-arrow {
+      color: $bg;
+      transform: translate(2px, -2px);
+    }
+  }
+}
+
+.lp-xp {
+  h2 {
+    @include eyebrow;
+    font-family: $font-mono;
+    letter-spacing: 0.08em;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  ul {
+    list-style: none;
+    border-top: 1px solid $line;
+  }
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 16px;
+    flex-wrap: wrap;
+    padding: 12px 0;
+    border-bottom: 1px solid $line;
+    font-size: 14px;
+  }
+
+  .lp-xp-role {
+    color: $text;
+  }
+
+  .lp-xp-company {
+    color: $muted;
+  }
+
+  .lp-xp-period {
+    font-family: $font-mono;
+    font-size: 12px;
+    color: $subtle;
+  }
+}
+
+.lp-foot {
+  text-align: center;
+  font-size: 13px;
+  color: $subtle;
+}

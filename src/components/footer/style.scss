@@ -13,10 +13,13 @@
   }
 
   .wordmark {
-    font-family: $font-mono;
+    font-size: 16px;
     font-weight: 500;
-    font-size: 17px;
     color: $text;
+
+    .accent {
+      color: $text;
+    }
   }
 
   .tagline {
@@ -35,9 +38,10 @@
       align-items: center;
       justify-content: center;
       border: 1px solid $line;
-      border-radius: $radius;
+      border-radius: 50%;
       color: $muted;
-      transition: color 0.15s ease, border-color 0.15s ease;
+      transition: color 0.15s ease, background-color 0.15s ease,
+        border-color 0.15s ease;
 
       &:hover {
         color: $text;

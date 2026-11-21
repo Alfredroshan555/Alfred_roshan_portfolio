@@ -34,7 +34,9 @@ const WorkExperience = () => {
                   </span>
                   <span className="xp-meta">
                     <span className="period">{item.period}</span>
-                    {open ? <FiMinus /> : <FiPlus />}
+                    <span className="toggle" aria-hidden="true">
+                      {open ? <FiMinus /> : <FiPlus />}
+                    </span>
                   </span>
                 </button>
 
