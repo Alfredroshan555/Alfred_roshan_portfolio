@@ -31,7 +31,7 @@ const Footer = () => {
         <span>
           © {new Date().getFullYear()} {profile.name} · {profile.location}
         </span>
-        <a href="#intro" className="to-top">
+        <a href="#intro" className="to-top link-underline">
           Back to top <FiArrowUp />
         </a>
       </div>

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { FiMail, FiPhone, FiMapPin, FiCopy, FiCheck } from "react-icons/fi";
 import { profile } from "../../data";
 import Reveal from "../Reveal";
+import { MaskLine } from "../Motion";
 import Form from "./form";
 import "./style.scss";
 
@@ -19,59 +20,66 @@ const Contact = () => {
   return (
     <section className="section contact" id="contact">
       <div className="container contact-grid">
-        <Reveal>
+        <div>
           <div className="section-head">
-            <p className="eyebrow">Contact</p>
+            <Reveal as="p" className="eyebrow">
+              Contact
+            </Reveal>
             <h2>
-              Have an idea? <span className="accent">Let's ship it.</span>
+              <MaskLine inView>Have an idea?</MaskLine>
+              <MaskLine inView delay={0.08}>
+                <span className="accent">Let's ship it.</span>
+              </MaskLine>
             </h2>
-            <p>
-              Open to full-time roles, consultations and technical audits. I usually
-              reply within a day.
-            </p>
+            <Reveal as="p" delay={0.12}>
+              Open to full-time roles, consultations and technical audits. I
+              usually reply within a day.
+            </Reveal>
           </div>
 
-          <ul className="contact-list">
-            <li className="contact-item card">
-              <span className="ci-icon">
-                <FiMail />
-              </span>
-              <span className="ci-body">
-                <span className="ci-label">Email</span>
-                <a href={`mailto:${profile.email}`}>{profile.email}</a>
-              </span>
-              <button
-                type="button"
-                className="ci-copy"
-                onClick={copyEmail}
-                aria-label="Copy email address"
-              >
-                {copied ? <FiCheck /> : <FiCopy />}
-                <span>{copied ? "Copied" : "Copy"}</span>
-              </button>
-            </li>
-            <li className="contact-item card">
-              <span className="ci-icon">
-                <FiPhone />
-              </span>
-              <span className="ci-body">
-                <span className="ci-label">Phone</span>
-                <a href={`tel:${profile.phone.replace(/\s/g, "")}`}>
-                  {profile.phone}
-                </a>
-              </span>
-            </li>
-            <li className="contact-item card">
-              <span className="ci-icon">
-                <FiMapPin />
-              </span>
-              <span className="ci-body">
-                <span className="ci-label">Location</span>
-                <span>{profile.location}</span>
-              </span>
-            </li>
-          </ul>
-        </Reveal>
+          <Reveal delay={0.18}>
+            <ul className="contact-list">
+              <li className="contact-item">
+                <span className="ci-icon">
+                  <FiMail />
+                </span>
+                <span className="ci-body">
+                  <span className="ci-label">Email</span>
+                  <a href={`mailto:${profile.email}`}>{profile.email}</a>
+                </span>
+                <button
+                  type="button"
+                  className="ci-copy"
+                  onClick={copyEmail}
+                  aria-label="Copy email address"
+                >
+                  {copied ? <FiCheck /> : <FiCopy />}
+                  <span>{copied ? "Copied" : "Copy"}</span>
+                </button>
+              </li>
+              <li className="contact-item">
+                <span className="ci-icon">
+                  <FiPhone />
+                </span>
+                <span className="ci-body">
+                  <span className="ci-label">Phone</span>
+                  <a href={`tel:${profile.phone.replace(/\s/g, "")}`}>
+                    {profile.phone}
+                  </a>
+                </span>
+              </li>
+              <li className="contact-item">
+                <span className="ci-icon">
+                  <FiMapPin />
+                </span>
+                <span className="ci-body">
+                  <span className="ci-label">Location</span>
+                  <span>{profile.location}</span>
+                </span>
+              </li>
+            </ul>
+          </Reveal>
+        </div>
 
         <Reveal delay={0.08}>
           <Form />

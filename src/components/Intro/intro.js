@@ -1,54 +1,80 @@
-import React from "react";
-import { motion } from "framer-motion";
-import { FiCheck, FiArrowRight, FiMapPin, FiDownload } from "react-icons/fi";
+import React, { useRef } from "react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
+import { FiArrowRight, FiArrowUpRight } from "react-icons/fi";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
-import { highlights, profile } from "../../data";
+import { profile } from "../../data";
 import portrait from "../../images/alfred-portrait.webp";
+import { EASE, MaskLine, CountUp } from "../Motion";
 import "./style.scss";
 
-const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 16 },
+// Figures taken from the experience and highlights data.
+const stats = [
+  { value: 6, suffix: "+", label: "Years shipping production apps" },
+  { value: 10, suffix: "", label: "Years in the software industry" },
+  { value: 4, suffix: "M", label: "Users on platforms I've led" },
+];
+
+const fade = (delay) => ({
+  initial: { opacity: 0, y: 12 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] },
+  transition: { duration: 0.8, delay, ease: EASE },
 });
 
 const Intro = () => {
+  const ref = useRef(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"],
+  });
+  // Portrait drifts slower than the page for a little depth.
+  const photoY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 80]);
+
   return (
-    <section className="hero" id="intro">
-      <div className="hero-bg" aria-hidden="true" />
+    <section className="hero" id="intro" ref={ref}>
+      <motion.div
+        className="hero-bg"
+        aria-hidden="true"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1.6, ease: EASE }}
+      />
       <div className="container hero-grid">
         <div className="hero-copy">
-          <motion.div {...fadeUp(0)}>
-            <span className="status-badge">
-              <span className="dot" />
-              Available for consultation &amp; technical audits
-            </span>
-          </motion.div>
+          <motion.p className="availability" {...fade(0.1)}>
+            <span className="dot" aria-hidden="true" />
+            Available for consultation &amp; technical audits
+          </motion.p>
 
-          <motion.h1 {...fadeUp(0.08)}>
-            Alfred Roshan
-            <br />
-            I build web and AI products
-            <br />
-            <span className="accent">that SCALE.</span>
-          </motion.h1>
+          <h1>
+            <MaskLine delay={0.15}>Alfred Roshan.</MaskLine>
+            <MaskLine delay={0.25}>I build web and AI</MaskLine>
+            <MaskLine delay={0.35}>
+              products <span className="accent">that scale.</span>
+            </MaskLine>
+          </h1>
 
-          <motion.p className="lead" {...fadeUp(0.14)}>
+          <motion.p className="lead" {...fade(0.55)}>
             {profile.role} shipping full-stack products with React, Node.js,
             LLMs and agentic workflows, from first commit to production.
           </motion.p>
 
-          <motion.div className="actions" {...fadeUp(0.2)}>
+          <motion.div className="actions" {...fade(0.65)}>
             <a href="#contact" className="btn btn-primary">
               Get in touch <FiArrowRight />
             </a>
             <a
               href={profile.resume}
-              className="btn btn-ghost"
+              className="link-arrow"
               target="_blank"
               rel="noreferrer"
             >
-              <FiDownload /> Résumé
+              View résumé <FiArrowUpRight />
             </a>
             <span className="socials">
               <a
@@ -56,6 +82,7 @@ const Intro = () => {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="GitHub"
+                title="GitHub"
               >
                 <FaGithub />
               </a>
@@ -64,31 +91,44 @@ const Intro = () => {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="LinkedIn"
+                title="LinkedIn"
               >
                 <FaLinkedinIn />
               </a>
             </span>
           </motion.div>
 
-          <motion.ul className="highlights" {...fadeUp(0.28)}>
-            {highlights.map((h) => (
-              <li key={h}>
-                <FiCheck /> {h}
-              </li>
+          <motion.dl className="stats" {...fade(0.8)}>
+            {stats.map((s) => (
+              <div className="stat" key={s.label}>
+                <dt>{s.label}</dt>
+                <dd>
+                  <CountUp to={s.value} suffix={s.suffix} />
+                </dd>
+              </div>
             ))}
-          </motion.ul>
+          </motion.dl>
         </div>
 
-        <motion.figure
-          className="hero-photo"
-          initial={{ opacity: 0, y: 20, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <img src={portrait} alt="Portrait of Alfred Roshan" />
-          <figcaption className="photo-chip">
-            <FiMapPin /> {profile.location.split(",")[0]}, India · Remote OK
-          </figcaption>
+        <motion.figure className="hero-photo" style={{ y: photoY }}>
+          <motion.div
+            className="photo-frame"
+            initial={reduce ? false : { clipPath: "inset(100% 0% 0% 0%)" }}
+            animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
+            transition={{ duration: 1.2, delay: 0.2, ease: EASE }}
+          >
+            <motion.img
+              src={portrait}
+              alt="Portrait of Alfred Roshan"
+              initial={reduce ? false : { scale: 1.15 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 1.6, delay: 0.2, ease: EASE }}
+            />
+          </motion.div>
+          <motion.figcaption {...fade(1)}>
+            <span>{profile.location}</span>
+            <span>Open to remote</span>
+          </motion.figcaption>
         </motion.figure>
       </div>
     </section>

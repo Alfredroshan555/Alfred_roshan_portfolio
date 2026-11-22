@@ -5,133 +5,132 @@
     display: grid;
 
     @include medium-screen {
-      grid-template-columns: 1fr 1.6fr;
-      gap: 64px;
+      grid-template-columns: 1fr 1.7fr;
+      gap: 72px;
       align-items: start;
 
       .section-head {
         position: sticky;
-        top: 104px;
+        top: 112px;
       }
     }
   }
 
-  // Vertical timeline rail.
   .xp-list {
-    position: relative;
     list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding-left: 28px;
-
-    &::before {
-      content: "";
-      position: absolute;
-      left: 6px;
-      top: 26px;
-      bottom: 26px;
-      width: 1px;
-      background: $line-strong;
-    }
+    border-top: 1px solid $line;
   }
 
   .xp-item {
     position: relative;
-    background: $surface;
-    border: 1px solid $line;
-    border-radius: $radius-lg;
-    box-shadow: var(--shadow-sm);
-    padding: 0 20px;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    border-bottom: 1px solid $line;
 
-    &:hover {
-      border-color: $line-strong;
-    }
-
-    &.open {
-      box-shadow: var(--shadow-md);
-
-      .toggle {
-        background: $text;
-        color: $bg;
-        border-color: $text;
-      }
-    }
-
-    .xp-dot {
+    // Left accent that grows in when a role is open.
+    &::before {
+      content: "";
       position: absolute;
-      left: -28px;
-      top: 26px;
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      background: $bg;
-      border: 2px solid $line-strong;
+      left: 0;
+      top: -1px;
+      bottom: -1px;
+      width: 2px;
+      background: $text;
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    &.current .xp-dot,
-    &.open .xp-dot {
-      border-color: $text;
+    &.open::before {
+      transform: scaleY(1);
+    }
+
+    &.open .xp-head {
+      padding-left: 16px;
+    }
+
+    &.open .toggle {
+      transform: rotate(45deg);
       background: $text;
-      box-shadow: 0 0 0 4px $bg;
+      color: $bg;
+      border-color: $text;
     }
   }
 
   .xp-head {
     width: 100%;
-    display: flex;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
-    justify-content: space-between;
     gap: 16px;
-    padding: 18px 0;
+    padding: 22px 0 22px 0;
     background: none;
     border: 0;
     color: $text;
     text-align: left;
+    transition: padding 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &:hover {
+      padding-left: 16px;
+    }
+
+    &:hover .toggle {
+      border-color: $text;
+    }
+  }
+
+  .xp-index {
+    font-family: $font-mono;
+    font-size: 12px;
+    color: $subtle;
   }
 
   .xp-title {
     display: flex;
     flex-direction: column;
     gap: 2px;
+    min-width: 0;
 
     .role {
-      display: inline-flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 600;
-    }
-
-    .now {
-      padding: 1px 8px;
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--success);
-      background: color-mix(in srgb, var(--success) 10%, transparent);
-      border: 1px solid color-mix(in srgb, var(--success) 25%, transparent);
-      border-radius: 999px;
+      letter-spacing: -0.01em;
     }
 
     .company {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 12px;
       font-size: 14px;
       color: $muted;
+    }
+
+    .now {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: $subtle;
+
+      &::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--success);
+      }
     }
   }
 
   .xp-meta {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
     color: $muted;
-    flex-shrink: 0;
 
     .period {
       display: none;
-      font-family: $font-mono;
-      font-size: 12px;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
 
       @include small-screen {
         display: inline;
@@ -139,24 +138,33 @@
     }
 
     .toggle {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       display: inline-grid;
       place-items: center;
       border-radius: 50%;
       border: 1px solid $line-strong;
       color: $text;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+        background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
     }
   }
 
   .xp-body {
     overflow: hidden;
+  }
+
+  .xp-body-inner {
+    padding: 0 0 24px 16px;
+
+    @include small-screen {
+      padding-left: 44px;
+    }
 
     .period-mobile {
       display: block;
-      font-family: $font-mono;
-      font-size: 12px;
+      font-size: 13px;
+      color: $subtle;
       margin-bottom: 12px;
 
       @include small-screen {
@@ -165,12 +173,12 @@
     }
 
     ul {
-      padding: 16px 0 0 18px;
-      border-top: 1px dashed $line-strong;
+      padding-left: 18px;
       display: flex;
       flex-direction: column;
       gap: 8px;
       font-size: 15px;
+      line-height: 1.6;
 
       li::marker {
         color: $subtle;
@@ -181,7 +189,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin: 16px 0 20px;
+      margin-top: 18px;
     }
   }
 }

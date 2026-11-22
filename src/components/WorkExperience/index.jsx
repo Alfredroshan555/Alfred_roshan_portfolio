@@ -1,54 +1,68 @@
 import React, { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { FiPlus, FiMinus } from "react-icons/fi";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { FiPlus } from "react-icons/fi";
 import { experience } from "../../data";
 import Reveal from "../Reveal";
+import { EASE, MaskLine } from "../Motion";
 import "./style.scss";
+
+const list = {
+  open: { transition: { staggerChildren: 0.05, delayChildren: 0.12 } },
+  closed: {},
+};
+const item = {
+  open: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
+  closed: { opacity: 0, y: 8 },
+};
 
 const WorkExperience = () => {
   const [openId, setOpenId] = useState(experience[0].id);
+  const reduce = useReducedMotion();
 
   return (
     <section className="section experience" id="experience">
       <div className="container experience-grid">
-        <Reveal className="section-head">
-          <p className="eyebrow">Experience</p>
-          <h2>Where I've worked</h2>
-          <p>Six years across product companies, agencies and freelance.</p>
-        </Reveal>
+        <div className="section-head">
+          <Reveal as="p" className="eyebrow">
+            Experience
+          </Reveal>
+          <h2>
+            <MaskLine inView>Where I've worked</MaskLine>
+          </h2>
+          <Reveal as="p" delay={0.12}>
+            Six years across product companies, agencies and freelance.
+          </Reveal>
+        </div>
 
         <ul className="xp-list">
-          {experience.map((item, idx) => {
-            const open = openId === item.id;
-            const current = /present/i.test(item.period);
+          {experience.map((job, idx) => {
+            const open = openId === job.id;
+            const current = /present/i.test(job.period);
             return (
               <Reveal
                 as="li"
-                key={item.id}
-                delay={idx * 0.04}
-                className={`xp-item ${open ? "open" : ""} ${
-                  current ? "current" : ""
-                }`}
+                key={job.id}
+                delay={idx * 0.06}
+                y={16}
+                className={`xp-item ${open ? "open" : ""}`}
               >
-                <span className="xp-dot" aria-hidden="true" />
                 <button
                   className="xp-head"
                   aria-expanded={open}
-                  onClick={() => setOpenId(open ? null : item.id)}
+                  onClick={() => setOpenId(open ? null : job.id)}
                 >
+                  <span className="xp-index">0{idx + 1}</span>
                   <span className="xp-title">
-                    <span className="role">
-                      {item.role}
-                      {current && <span className="now">Current</span>}
-                    </span>
+                    <span className="role">{job.role}</span>
                     <span className="company">
-                      {item.company} · {item.location}
+                      {job.company} · {job.location}
+                      {current && <span className="now">Current role</span>}
                     </span>
                   </span>
                   <span className="xp-meta">
-                    <span className="period">{item.period}</span>
+                    <span className="period">{job.period}</span>
                     <span className="toggle" aria-hidden="true">
-                      {open ? <FiMinus /> : <FiPlus />}
+                      <FiPlus />
                     </span>
                   </span>
                 </button>
@@ -57,24 +71,36 @@ const WorkExperience = () => {
                   {open && (
                     <motion.div
                       className="xp-body"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.25 }}
+                      initial={{ height: 0 }}
+                      animate={{ height: "auto" }}
+                      exit={{ height: 0 }}
+                      transition={{ duration: reduce ? 0 : 0.5, ease: EASE }}
                     >
-                      <span className="period-mobile">{item.period}</span>
-                      <ul>
-                        {item.desc.map((d) => (
-                          <li key={d}>{d}</li>
-                        ))}
-                      </ul>
-                      <div className="tags">
-                        {item.tech.map((t) => (
-                          <span className="tag" key={t}>
-                            {t}
-                          </span>
-                        ))}
-                      </div>
+                      <motion.div
+                        className="xp-body-inner"
+                        variants={list}
+                        initial={reduce ? false : "closed"}
+                        animate="open"
+                        exit="closed"
+                      >
+                        <motion.span className="period-mobile" variants={item}>
+                          {job.period}
+                        </motion.span>
+                        <ul>
+                          {job.desc.map((d) => (
+                            <motion.li key={d} variants={item}>
+                              {d}
+                            </motion.li>
+                          ))}
+                        </ul>
+                        <motion.div className="tags" variants={item}>
+                          {job.tech.map((t) => (
+                            <span className="tag" key={t}>
+                              {t}
+                            </span>
+                          ))}
+                        </motion.div>
+                      </motion.div>
                     </motion.div>
                   )}
                 </AnimatePresence>

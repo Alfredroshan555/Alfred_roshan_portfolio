@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { FiMenu, FiX, FiSun, FiMoon } from "react-icons/fi";
+import { ScrollProgress } from "../Motion";
 import "./style.scss";
 
 const links = [
@@ -16,6 +18,7 @@ const getInitialTheme = () =>
 const Navbar = () => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [active, setActive] = useState("");
   const [theme, setTheme] = useState(getInitialTheme);
 
@@ -40,9 +43,17 @@ const Navbar = () => {
     } catch (e) {}
   };
 
-  // Add a shadow once the page scrolls.
+  // Shadow once the page scrolls; hide on scroll down, reveal on scroll up.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 8);
+      if (Math.abs(y - lastY) > 6) {
+        setHidden(y > lastY && y > 240);
+        lastY = y;
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -57,7 +68,7 @@ const Navbar = () => {
       (entries) => {
         entries.forEach((e) => e.isIntersecting && setActive(e.target.id));
       },
-      { rootMargin: "-45% 0px -50% 0px" }
+      { rootMargin: "-45% 0px -50% 0px" },
     );
     sections.forEach((s) => io.observe(s));
     return () => io.disconnect();
@@ -66,52 +77,66 @@ const Navbar = () => {
   const close = () => setOpen(false);
 
   return (
-    <header className={`site-header ${scrolled ? "scrolled" : ""}`}>
-      <div className="container header-inner">
-        <a href="#intro" className="wordmark" onClick={close}>
-          <span className="mark" aria-hidden="true">
-            AR
-          </span>
-          alfredroshan
-        </a>
-
-        <nav className={`nav ${open ? "open" : ""}`} aria-label="Primary">
-          {links.map((l) => (
-            <a
-              key={l.id}
-              href={`#${l.id}`}
-              onClick={close}
-              className={active === l.id ? "active" : ""}
-              aria-current={active === l.id ? "true" : undefined}
-            >
-              {l.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="header-actions">
-          <button
-            className="icon-btn theme-btn"
-            onClick={toggleTheme}
-            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-          >
-            {theme === "dark" ? <FiSun /> : <FiMoon />}
-          </button>
-          <a href="#contact" className="btn btn-primary btn-sm cta">
-            Let's talk
+    <>
+      <ScrollProgress />
+      <header
+        className={`site-header ${scrolled ? "scrolled" : ""} ${
+          hidden && !open ? "hidden" : ""
+        }`}
+      >
+        <div className="container header-inner">
+          <a href="#intro" className="wordmark" onClick={close}>
+            <span className="mark" aria-hidden="true">
+              AR
+            </span>
+            alfredroshan
           </a>
-          <button
-            className="icon-btn menu-btn"
-            aria-label="Toggle menu"
-            aria-expanded={open}
-            onClick={() => setOpen(!open)}
-          >
-            {open ? <FiX /> : <FiMenu />}
-          </button>
+
+          <nav className={`nav ${open ? "open" : ""}`} aria-label="Primary">
+            {links.map((l) => (
+              <a
+                key={l.id}
+                href={`#${l.id}`}
+                onClick={close}
+                className={active === l.id ? "active" : ""}
+                aria-current={active === l.id ? "true" : undefined}
+              >
+                {active === l.id && (
+                  <motion.span
+                    className="nav-indicator"
+                    layoutId="nav-indicator"
+                    transition={{ type: "spring", stiffness: 400, damping: 34 }}
+                  />
+                )}
+                <span className="nav-label">{l.label}</span>
+              </a>
+            ))}
+          </nav>
+
+          <div className="header-actions">
+            <button
+              className="icon-btn theme-btn"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            >
+              {theme === "dark" ? <FiSun /> : <FiMoon />}
+            </button>
+            <a href="#contact" className="btn btn-primary btn-sm cta">
+              Let's talk
+            </a>
+            <button
+              className="icon-btn menu-btn"
+              aria-label="Toggle menu"
+              aria-expanded={open}
+              onClick={() => setOpen(!open)}
+            >
+              {open ? <FiX /> : <FiMenu />}
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </>
   );
 };
 

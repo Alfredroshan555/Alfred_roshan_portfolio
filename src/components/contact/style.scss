@@ -20,15 +20,16 @@
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    border-top: 1px solid $line;
   }
 
   .contact-item {
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 14px 16px;
+    padding: 16px 0;
     font-size: 15px;
+    border-bottom: 1px solid $line;
   }
 
   .ci-icon {
@@ -37,9 +38,8 @@
     height: 38px;
     display: inline-grid;
     place-items: center;
-    border-radius: $radius;
-    background: $surface-2;
-    border: 1px solid $line;
+    border-radius: 50%;
+    border: 1px solid $line-strong;
     color: $text;
   }
 
@@ -60,9 +60,15 @@
       overflow-wrap: anywhere;
     }
 
+    a {
+      align-self: flex-start;
+      background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px
+        no-repeat;
+      transition: background-size 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
     a:hover {
-      text-decoration: underline;
-      text-underline-offset: 3px;
+      background-size: 100% 1px;
     }
   }
 
@@ -93,7 +99,6 @@
     border: 1px solid $line;
     border-radius: $radius-lg;
     background: $surface;
-    box-shadow: var(--shadow-md);
 
     @include medium-screen {
       grid-template-columns: 1fr 1fr;

@@ -8,7 +8,12 @@
   backdrop-filter: blur(12px) saturate(1.4);
   -webkit-backdrop-filter: blur(12px) saturate(1.4);
   border-bottom: 1px solid transparent;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &.hidden {
+    transform: translateY(-100%);
+  }
 
   &.scrolled {
     border-bottom-color: $line;
@@ -68,8 +73,22 @@
         color: $text;
       }
 
+      position: relative;
+
       &.active {
         color: $text;
+      }
+
+      .nav-label {
+        position: relative;
+        z-index: 1;
+      }
+
+      // Slides between links (framer-motion layoutId).
+      .nav-indicator {
+        position: absolute;
+        inset: 0;
+        border-radius: 999px;
         background: $surface-2;
       }
     }
@@ -84,6 +103,7 @@
     &.open {
       display: flex;
       flex-direction: column;
+      animation: menu-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
       gap: 2px;
       position: absolute;
       top: 64px;
@@ -145,6 +165,23 @@
 
     @include small-screen {
       display: inline-flex;
+    }
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: none;
+
+    &.hidden {
+      transform: none;
     }
   }
 }

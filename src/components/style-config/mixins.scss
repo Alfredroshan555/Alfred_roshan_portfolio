@@ -12,11 +12,19 @@
   }
 }
 
+// Section label: a short rule and plain text, e.g. "— How I work".
 @mixin eyebrow {
-  font-family: $font-mono;
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 500;
   color: $subtle;
+
+  &::before {
+    content: "";
+    width: 24px;
+    height: 1px;
+    background: currentColor;
+  }
 }

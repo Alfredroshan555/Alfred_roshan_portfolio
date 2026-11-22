@@ -130,12 +130,13 @@ h3 {
   max-width: 640px;
 
   .eyebrow {
-    margin-bottom: 12px;
+    margin-bottom: 20px;
   }
 
   h2 {
-    font-size: clamp(30px, 4vw, 42px);
-    line-height: 1.1;
+    font-size: clamp(32px, 4.2vw, 48px);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
   }
 
   p:not(.eyebrow) {
@@ -165,8 +166,8 @@ h3 {
   font-size: 15px;
   font-weight: 600;
   white-space: nowrap;
-  transition: background-color 0.15s ease, border-color 0.15s ease,
-    color 0.15s ease;
+  transition: background-color 0.25s ease, border-color 0.25s ease,
+    color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 
   &.btn-primary {
     background: $accent;
@@ -178,7 +179,7 @@ h3 {
     }
 
     &:hover {
-      opacity: 0.88;
+      background: color-mix(in srgb, var(--accent) 86%, var(--bg));
 
       svg {
         transform: translateX(3px);
@@ -247,48 +248,75 @@ h3 {
   box-shadow: var(--shadow-sm);
 }
 
-// Pill badge with a live status dot.
-.status-badge {
+// ---------- Motion helpers ----------
+// A line of text that slides up from behind a mask (see MaskLine).
+.mask-line {
+  display: block;
+  overflow: hidden;
+  // Room for descenders so the mask doesn't clip g, y, p.
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.mask-line-inner {
+  display: inline-block;
+  will-change: transform;
+}
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 60;
+  background: $text;
+  transform-origin: 0% 50%;
+}
+
+// Text link with an arrow and an underline that draws in on hover.
+.link-arrow,
+.link-underline {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 12px 6px 10px;
-  font-size: 13px;
-  font-weight: 500;
+  gap: 6px;
   color: $text;
-  background: $surface;
-  border: 1px solid $line;
-  border-radius: 999px;
-  box-shadow: var(--shadow-sm);
+  font-weight: 500;
 
-  .dot {
-    position: relative;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--success);
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -3px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
 
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: var(--success);
-      animation: ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
-    }
+  &:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  svg {
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  &:hover svg {
+    transform: translate(2px, -2px);
   }
 }
 
-@keyframes ping {
-  75%,
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
+.link-arrow::after {
+  right: 22px; // underline the words, not the icon
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .status-badge .dot::after {
-    animation: none;
+  .scroll-progress {
+    display: none;
   }
 }

@@ -3,10 +3,9 @@
 .hero {
   position: relative;
   padding: 56px 0 72px;
-  overflow: hidden;
 
   @include small-screen {
-    padding: 96px 0 112px;
+    padding: 104px 0 120px;
   }
 
   // Dot grid that fades out toward the edges.
@@ -14,10 +13,8 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background-image: radial-gradient(
-      var(--dot) 1px,
-      transparent 1px
-    );
+    pointer-events: none;
+    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
     background-size: 22px 22px;
     mask-image: radial-gradient(
       ellipse 70% 60% at 50% 30%,
@@ -34,102 +31,139 @@
   .hero-grid {
     display: grid;
     gap: 56px;
-    align-items: center;
+    align-items: start; // portrait top lines up with the first line of text
 
     @include medium-screen {
-      grid-template-columns: 1.4fr 1fr;
-      gap: 72px;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 80px;
+    }
+  }
+
+  .availability {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: $muted;
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
     }
   }
 
   h1 {
-    margin-top: 24px;
-    font-size: clamp(38px, 5.4vw, 62px);
-    line-height: 1.05;
-    letter-spacing: -0.035em;
+    margin-top: 28px;
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
   }
 
   .lead {
-    margin-top: 20px;
-    max-width: 520px;
-    font-size: 17px;
+    margin-top: 28px;
+    max-width: 500px;
+    font-size: 18px;
+    line-height: 1.55;
     color: $muted;
   }
 
   .actions {
-    margin-top: 32px;
+    margin-top: 36px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 12px 28px;
   }
 
   .socials {
     display: inline-flex;
-    gap: 6px;
-    margin-left: 4px;
+    gap: 8px;
 
     a {
-      width: 44px;
-      height: 44px;
+      width: 40px;
+      height: 40px;
       display: inline-grid;
       place-items: center;
       border-radius: 50%;
+      border: 1px solid $line-strong;
       color: $muted;
-      font-size: 17px;
-      transition: color 0.15s ease, background-color 0.15s ease;
+      font-size: 16px;
+      transition: color 0.3s ease, border-color 0.3s ease,
+        background-color 0.3s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 
       &:hover {
-        color: $text;
-        background: $surface-2;
+        color: $bg;
+        background: $text;
+        border-color: $text;
+        transform: translateY(-2px);
       }
     }
   }
 
-  .highlights {
-    list-style: none;
-    margin-top: 44px;
-    padding-top: 24px;
-    border-top: 1px dashed $line-strong;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    font-size: 15px;
+  .stats {
+    margin-top: 64px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid $line;
 
-    li {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
+    .stat {
+      padding: 20px 16px 0 0;
 
-      svg {
-        flex-shrink: 0;
-        margin-top: 3px;
-        width: 18px;
-        height: 18px;
-        padding: 3px;
-        border-radius: 50%;
-        background: $text;
-        color: $bg;
+      & + .stat {
+        padding-left: 16px;
+        border-left: 1px solid $line;
       }
+    }
+
+    dt {
+      font-size: 13px;
+      line-height: 1.35;
+      color: $subtle;
+    }
+
+    dd {
+      margin-bottom: 6px;
+      font-size: clamp(28px, 3.4vw, 40px);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      color: $text;
+      font-variant-numeric: tabular-nums;
+    }
+
+    // Number above its label, numbers aligned along the top even when
+    // labels wrap to different line counts. (Markup keeps dt first for
+    // screen readers.)
+    .stat {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    dd {
+      order: -1;
     }
   }
 
   .hero-photo {
-    position: relative;
     width: 100%;
     max-width: 380px;
     margin: 0 auto;
-    padding: 8px;
-    aspect-ratio: 4 / 5;
-    background: $surface;
-    border: 1px solid $line;
-    border-radius: 24px;
-    box-shadow: var(--shadow-lg);
+    will-change: transform;
 
     @include medium-screen {
       max-width: none;
       margin: 0;
     }
+  }
+
+  .photo-frame {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 6px;
+    background: $surface-2;
 
     img {
       width: 100%;
@@ -137,26 +171,15 @@
       object-fit: cover;
       object-position: center 20%;
       display: block;
-      border-radius: 17px;
     }
   }
 
-  .photo-chip {
-    position: absolute;
-    left: 20px;
-    bottom: 20px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 12px;
+  figcaption {
+    margin-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
     font-size: 13px;
-    font-weight: 500;
-    color: $text;
-    background: color-mix(in srgb, var(--surface) 85%, transparent);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid $line;
-    border-radius: 999px;
-    box-shadow: var(--shadow-md);
+    color: $subtle;
   }
 }
