@@ -1,36 +1,51 @@
 @import "./components/style-config/mixins.scss";
 
 :root,
-:root[data-theme="dark"] {
-  --bg: #141413;
-  --surface: #1a1a19;
-  --surface-2: #1f1f1e;
-  --line: rgba(240, 238, 232, 0.09);
-  --line-strong: rgba(240, 238, 232, 0.18);
-  --text: #f0eee8;
-  --muted: #a3a19b;
-  --subtle: #75736e;
-  --accent: #f0eee8;
-  --accent-text: #f0eee8;
-  --accent-soft: rgba(240, 238, 232, 0.06);
-  --on-accent: #141413;
-  color-scheme: dark;
+:root[data-theme="light"] {
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --surface-2: #f4f4f2;
+  --line: rgba(24, 24, 27, 0.08);
+  --line-strong: rgba(24, 24, 27, 0.15);
+  --text: #18181b;
+  --muted: #52525b;
+  --subtle: #8a8a93;
+  --accent: #18181b;
+  --accent-text: #18181b;
+  --accent-soft: rgba(24, 24, 27, 0.05);
+  --on-accent: #fafaf9;
+  --success: #16a34a;
+  --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.05);
+  --shadow-md: 0 1px 2px rgba(24, 24, 27, 0.04),
+    0 8px 24px -8px rgba(24, 24, 27, 0.1);
+  --shadow-lg: 0 2px 4px rgba(24, 24, 27, 0.04),
+    0 24px 48px -16px rgba(24, 24, 27, 0.16);
+  --dot: rgba(24, 24, 27, 0.13);
+  --spot: rgba(24, 24, 27, 0.06);
+  color-scheme: light;
 }
 
-:root[data-theme="light"] {
-  --bg: #f5f4f0;
-  --surface: #fbfaf7;
-  --surface-2: #eceae4;
-  --line: rgba(20, 20, 19, 0.09);
-  --line-strong: rgba(20, 20, 19, 0.18);
-  --text: #141413;
-  --muted: #5f5d58;
-  --subtle: #85837d;
-  --accent: #141413;
-  --accent-text: #141413;
-  --accent-soft: rgba(20, 20, 19, 0.05);
-  --on-accent: #f5f4f0;
-  color-scheme: light;
+:root[data-theme="dark"] {
+  --bg: #0c0c0d;
+  --surface: #141416;
+  --surface-2: #1c1c1f;
+  --line: rgba(244, 244, 245, 0.08);
+  --line-strong: rgba(244, 244, 245, 0.16);
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --subtle: #71717a;
+  --accent: #f4f4f5;
+  --accent-text: #f4f4f5;
+  --accent-soft: rgba(244, 244, 245, 0.07);
+  --on-accent: #0c0c0d;
+  --success: #22c55e;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.4),
+    0 24px 48px -16px rgba(0, 0, 0, 0.7);
+  --dot: rgba(244, 244, 245, 0.1);
+  --spot: rgba(244, 244, 245, 0.06);
+  color-scheme: dark;
 }
 
 *,
@@ -71,7 +86,7 @@ button {
 h1,
 h2 {
   color: $text;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.03em;
 
   .accent {
@@ -104,7 +119,6 @@ h3 {
 
 .section {
   padding: 80px 0;
-  border-top: 1px solid $line;
 
   @include small-screen {
     padding: 112px 0;
@@ -157,6 +171,7 @@ h3 {
   &.btn-primary {
     background: $accent;
     color: $on-accent;
+    box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 
     svg {
       transition: transform 0.2s ease;
@@ -172,13 +187,18 @@ h3 {
   }
 
   &.btn-ghost {
-    background: transparent;
+    background: $surface;
     border-color: $line-strong;
     color: $text;
+    box-shadow: var(--shadow-sm);
 
     &:hover {
-      background: $surface;
+      border-color: $text;
     }
+  }
+
+  &:active {
+    transform: translateY(1px);
   }
 
   &.btn-sm {
@@ -194,6 +214,7 @@ h3 {
   font-size: 12px;
   color: $muted;
   padding: 3px 10px;
+  background: $surface-2;
   border: 1px solid $line;
   border-radius: 999px;
 }
@@ -203,8 +224,71 @@ h3 {
   outline-offset: 2px;
 }
 
+// Smooth colour cross-fade, applied only during a theme switch.
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: background-color 0.3s ease, border-color 0.3s ease,
+    color 0.3s ease, box-shadow 0.3s ease !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+// Shared "card" surface used across sections.
+.card {
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $radius-lg;
+  box-shadow: var(--shadow-sm);
+}
+
+// Pill badge with a live status dot.
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: $text;
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+
+  .dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--success);
+      animation: ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+  }
+}
+
+@keyframes ping {
+  75%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-badge .dot::after {
+    animation: none;
   }
 }

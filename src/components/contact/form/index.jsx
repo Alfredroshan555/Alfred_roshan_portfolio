@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { send } from "emailjs-com";
 import { useForm } from "react-hook-form";
 import { ToastContainer, toast } from "react-toastify";
@@ -20,6 +20,17 @@ const Form = () => {
     formState: { errors, isSubmitting },
   } = useForm();
 
+  const [theme, setTheme] = useState(
+    document.documentElement.getAttribute("data-theme") === "dark"
+      ? "dark"
+      : "light"
+  );
+  useEffect(() => {
+    const onChange = (e) => setTheme(e.detail);
+    window.addEventListener("themechange", onChange);
+    return () => window.removeEventListener("themechange", onChange);
+  }, []);
+
   const onSubmit = (data) =>
     send("service_z3f7myd", "template_op1437r", data, "MEiNQawFFbesm3s_l")
       .then(() => {
@@ -30,11 +41,6 @@ const Form = () => {
         toast.error("Couldn't send the message. Please email me directly.");
         console.log("Failed!", err);
       });
-
-  const theme =
-    document.documentElement.getAttribute("data-theme") === "light"
-      ? "light"
-      : "dark";
 
   return (
     <div className="contact-form-wrap">

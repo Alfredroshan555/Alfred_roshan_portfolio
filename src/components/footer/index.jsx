@@ -1,6 +1,6 @@
 import React from "react";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
-import { FiFileText } from "react-icons/fi";
+import { FiFileText, FiArrowUp } from "react-icons/fi";
 import { profile } from "../../data";
 import "./style.scss";
 
@@ -10,7 +10,7 @@ const Footer = () => {
       <div className="container footer-inner">
         <div>
           <a href="#intro" className="wordmark">
-            <span className="accent">alfred</span>roshan
+            alfredroshan
           </a>
           <p className="tagline">{profile.role}</p>
         </div>
@@ -31,7 +31,9 @@ const Footer = () => {
         <span>
           © {new Date().getFullYear()} {profile.name} · {profile.location}
         </span>
-        <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        <a href="#intro" className="to-top">
+          Back to top <FiArrowUp />
+        </a>
       </div>
     </footer>
   );

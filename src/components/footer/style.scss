@@ -39,6 +39,8 @@
       justify-content: center;
       border: 1px solid $line;
       border-radius: 50%;
+      background: $surface;
+      box-shadow: var(--shadow-sm);
       color: $muted;
       transition: color 0.15s ease, background-color 0.15s ease,
         border-color 0.15s ease;
@@ -61,8 +63,14 @@
     font-size: 13px;
     color: $subtle;
 
-    a:hover {
-      color: $text;
+    .to-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+
+      &:hover {
+        color: $text;
+      }
     }
   }
 }
