@@ -1,0 +1,15 @@
+[build]
+  command = "npm run build"
+  publish = "build"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+
+# Lets links straight to a page, such as /blogs/mcp-architecture, load the app.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

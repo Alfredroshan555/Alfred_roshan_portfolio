@@ -1,0 +1,147 @@
+@import "../style-config/mixins.scss";
+
+.blogs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 48px;
+
+  .section-head {
+    margin-bottom: 0;
+  }
+}
+
+.blog-list {
+  list-style: none;
+  border-top: 1px solid $line;
+
+  > li {
+    border-bottom: 1px solid $line;
+  }
+}
+
+.blog-row {
+  display: grid;
+  gap: 12px;
+  padding: 32px 0;
+
+  @include small-screen {
+    grid-template-columns: 160px 1fr 24px;
+    gap: 32px;
+  }
+
+  .blog-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 14px;
+    color: $muted;
+
+    @include small-screen {
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 3px;
+    }
+  }
+
+  h3 {
+    max-width: 28em;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .blog-summary {
+    display: block;
+    margin-top: 8px;
+    max-width: 62ch;
+  }
+
+  .blog-arrow {
+    display: none;
+    margin-top: 5px;
+    font-size: 20px;
+    color: $subtle;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.15s ease;
+
+    @include small-screen {
+      display: block;
+    }
+  }
+
+  &:hover .blog-arrow {
+    color: $text;
+    transform: translateX(4px);
+  }
+}
+
+// ---------- /blogs grid ----------
+.blog-grid {
+  list-style: none;
+  display: grid;
+  gap: 48px;
+
+  @include small-screen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px 24px;
+  }
+
+  @include medium-screen {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 56px 28px;
+  }
+}
+
+.blog-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: $radius-lg;
+
+  .diagram {
+    transition: border-color 0.2s ease;
+  }
+
+  &:hover .diagram {
+    border-color: $subtle;
+  }
+
+  h2 {
+    margin-top: 20px;
+    font-size: 20px;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .blog-card-meta {
+    display: flex;
+    gap: 16px;
+    // Pinned to the bottom so dates line up across a row.
+    margin-top: auto;
+    padding-top: 16px;
+    font-size: 14px;
+  }
+}
+
+// ---------- Loading and errors ----------
+.blog-loading {
+  min-height: 320px;
+}
+
+.blog-error {
+  padding: 32px 0;
+
+  .btn {
+    margin-top: 16px;
+  }
+}

@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { FiMenu, FiX, FiSun, FiMoon } from "react-icons/fi";
 import { ScrollProgress } from "../Motion";
 import "./style.scss";
 
+// `id` is the homepage section that highlights the link while in view.
 const links = [
-  { id: "workflow", label: "How I work" },
-  { id: "experience", label: "Experience" },
-  { id: "contact", label: "Contact" },
+  { id: "workflow", label: "How I work", to: "/#workflow" },
+  { id: "experience", label: "Experience", to: "/#experience" },
+  { id: "blogs", label: "Blogs", to: "/blogs" },
+  { id: "contact", label: "Contact", to: "/#contact" },
 ];
 
 const getInitialTheme = () =>
@@ -16,6 +19,7 @@ const getInitialTheme = () =>
     : "light";
 
 const Navbar = () => {
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -59,8 +63,11 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Highlight the section currently in view.
+  // Highlight the section currently in view, or Blogs on the blog pages.
   useEffect(() => {
+    setHidden(false);
+    setActive(/^\/blogs(\/|$)/.test(pathname) ? "blogs" : "");
+    if (pathname !== "/") return;
     const sections = links
       .map((l) => document.getElementById(l.id))
       .filter(Boolean);
@@ -72,7 +79,7 @@ const Navbar = () => {
     );
     sections.forEach((s) => io.observe(s));
     return () => io.disconnect();
-  }, []);
+  }, [pathname]);
 
   const close = () => setOpen(false);
 
@@ -85,18 +92,18 @@ const Navbar = () => {
         }`}
       >
         <div className="container header-inner">
-          <a href="#intro" className="wordmark" onClick={close}>
+          <Link to="/" className="wordmark" onClick={close}>
             <span className="mark" aria-hidden="true">
               AR
             </span>
             alfredroshan
-          </a>
+          </Link>
 
           <nav className={`nav ${open ? "open" : ""}`} aria-label="Primary">
             {links.map((l) => (
-              <a
+              <Link
                 key={l.id}
-                href={`#${l.id}`}
+                to={l.to}
                 onClick={close}
                 className={active === l.id ? "active" : ""}
                 aria-current={active === l.id ? "true" : undefined}
@@ -109,7 +116,7 @@ const Navbar = () => {
                   />
                 )}
                 <span className="nav-label">{l.label}</span>
-              </a>
+              </Link>
             ))}
           </nav>
 
@@ -122,9 +129,9 @@ const Navbar = () => {
             >
               {theme === "dark" ? <FiSun /> : <FiMoon />}
             </button>
-            <a href="#contact" className="btn btn-primary btn-sm cta">
+            <Link to="/#contact" className="btn btn-primary btn-sm cta">
               Let's talk
-            </a>
+            </Link>
             <button
               className="icon-btn menu-btn"
               aria-label="Toggle menu"
