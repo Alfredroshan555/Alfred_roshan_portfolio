@@ -1,17 +1,23 @@
 import assert from "node:assert/strict";
-import { beforeEach, test } from "node:test";
+import { mkdtemp, readdir } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, before, beforeEach, test } from "node:test";
+import { pathToFileURL } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { setDatabase } from "./db.mjs";
+import { readPostFiles, savePostFile, setPostsFolder } from "./files.mjs";
 import { handleMcp } from "./mcp.mjs";
 import { handlePosts } from "./posts-api.mjs";
-import { post as postSchema } from "./schema.mjs";
-import { seedPosts } from "./seed-posts.mjs";
+import { onPublishing } from "./posts.mjs";
+import { post as postSchema, slug as slugSchema } from "./schema.mjs";
 
 const TOKEN = "t".repeat(40);
 const SITE = "https://site.test";
 const database = new PGlite();
-setDatabase(async (text, params) => (await database.query(text, params)).rows);
+const useDatabase = () =>
+  setDatabase(async (text, params) => (await database.query(text, params)).rows);
 
 const get = async (query = "") => {
   const response = await handlePosts(new Request(`${SITE}/api/posts${query}`));
@@ -35,25 +41,79 @@ const call = async (client, name, args = {}) => {
   return result.isError ? { error: text } : JSON.parse(text);
 };
 
-const { slug: _slug, publishedAt: _date, ...sample } = seedPosts[0];
+const sample = {
+  title: "A starter post for the tests",
+  summary: "Long enough to be accepted as a summary by the rules for posts.",
+  tags: ["Test"],
+  cover: {
+    alt: "One box, which stands in for a real diagram.",
+    caption: "A test diagram.",
+    boxes: [{ label: "Box", x: 30, y: 30, w: 100, h: 56, style: "box" }],
+    lines: [],
+  },
+  content: `## Heading\n\nBody with a rule below.\n\n---\n\n${"Words to read. ".repeat(30)}\n`,
+};
 const draft = { ...sample, slug: "rag-architecture", title: "RAG architecture explained" };
+
+let folder;
+
+before(async () => {
+  // Checked first, against the real folder.
+  const real = await readPostFiles();
+  assert.ok(real.length > 0);
+  for (const { slug, live } of real) {
+    slugSchema.parse(slug);
+    assert.deepEqual(postSchema.parse(live), live, slug);
+  }
+
+  folder = await mkdtemp(join(tmpdir(), "blog-test-"));
+  setPostsFolder(pathToFileURL(`${folder}/`));
+  for (const [slug, day] of [["older-post", 1], ["newer-post", 2]])
+    await savePostFile({ slug, live: sample, published_at: `2026-01-0${day}T00:00:00Z` });
+});
 
 beforeEach(async () => {
   process.env.BLOG_MCP_TOKEN = TOKEN;
+  onPublishing(async () => {});
+  useDatabase();
   await get(); // creates the table
   await database.query("DELETE FROM posts WHERE slug = 'rag-architecture'");
 });
 
-test("starter posts follow the same rules as new ones", () => {
-  for (const { slug, publishedAt, ...post } of seedPosts) postSchema.parse(post);
+after(() => database.close());
+
+const checkStarterPosts = async () => {
+  const { body } = await get();
+  assert.deepEqual(body.map((p) => p.slug), ["newer-post", "older-post"]);
+  assert.equal(body[0].content, undefined);
+  assert.equal(body[0].date, "2026-01-02");
+  const one = await get("?slug=older-post");
+  assert.equal(one.body.content, sample.content);
+  assert.deepEqual(one.body.cover, sample.cover);
+  assert.equal((await get("?slug=missing-post")).status, 404);
+  assert.equal((await get("?slug=../package")).status, 404);
+};
+
+test("without a database, the site shows the post files", async () => {
+  setDatabase(undefined);
+  await checkStarterPosts();
+  assert.equal((await get("?slug=older-post&preview=x")).status, 404);
+  const client = await connect();
+  assert.match((await call(client, "create_draft", draft)).error, /no database yet/);
 });
 
-test("starter posts are live", async () => {
-  const { body } = await get();
-  assert.deepEqual(body.map((p) => p.slug), ["react-architecture", "mcp-architecture"]);
-  assert.equal(body[0].content, undefined);
-  assert.equal(body[0].date, "2026-12-30");
-  assert.equal((await get("?slug=react-architecture")).body.content, sample.content);
+test("a new database starts with the post files", checkStarterPosts);
+
+test("publishing saves a file, unpublishing removes it", async () => {
+  onPublishing(savePostFile);
+  const client = await connect();
+  const { version } = await call(client, "create_draft", draft);
+  assert.equal((await readdir(folder)).length, 2);
+  await call(client, "publish_post", { slug: draft.slug, version });
+  const { slug, ...fields } = draft;
+  assert.deepEqual((await readPostFiles())[0].live, fields);
+  await call(client, "unpublish_post", { slug });
+  assert.equal((await readdir(folder)).length, 2);
 });
 
 test("MCP needs the right key", async () => {
@@ -100,9 +160,9 @@ test("draft, preview, publish, edit, unpublish", async () => {
 
 test("mistakes come back as useful messages", async () => {
   const client = await connect();
-  assert.match((await call(client, "create_draft", { ...draft, slug: "react-architecture" })).error, /already exists/);
+  assert.match((await call(client, "create_draft", { ...draft, slug: "older-post" })).error, /already exists/);
   assert.match((await call(client, "get_post", { slug: "missing-post" })).error, /no post/);
-  assert.match((await call(client, "publish_post", { slug: "react-architecture", version: 1 })).error, /nothing to publish/);
+  assert.match((await call(client, "publish_post", { slug: "older-post", version: 1 })).error, /nothing to publish/);
   const wide = { ...draft.cover, boxes: [{ label: "A label that is far too long", x: 0, y: 0, w: 60, h: 40 }] };
   assert.match((await call(client, "create_draft", { ...draft, cover: wide })).error, /Widen the box/);
   const broken = `${draft.content}\n\`\`\`diagram\nnope\n\`\`\`\n`;

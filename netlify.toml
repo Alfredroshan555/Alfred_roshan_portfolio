@@ -7,6 +7,7 @@
 
 [functions]
   directory = "netlify/functions"
+  included_files = ["content/blogs/*.md"]
 
 # Lets links straight to a page, such as /blogs/mcp-architecture, load the app.
 [[redirects]]

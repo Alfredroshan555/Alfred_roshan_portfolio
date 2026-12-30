@@ -1,5 +1,5 @@
 import { neon } from "@neondatabase/serverless";
-import { seedPosts } from "./seed-posts.mjs";
+import { readPostFiles } from "./files.mjs";
 
 // One row per post. `live` is what visitors see; `draft` holds changes waiting
 // for approval. `version` goes up on every change, so publishing can insist on
@@ -16,6 +16,7 @@ const TABLE = `
     published_at timestamptz
   )`;
 
+// A post file is copied in once. After that the database has the say.
 // gen_random_uuid() is random enough for a preview link and built into Postgres.
 const SEED = `
   INSERT INTO posts (slug, live, preview_token, published_at)
@@ -31,17 +32,24 @@ export const setDatabase = (runner) => {
   ready = undefined;
 };
 
+// Without a database the site shows the post files (see files.mjs).
+export const hasDatabase = () => Boolean(run || process.env.DATABASE_URL);
+
 const connect = () => {
-  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set");
+  if (!process.env.DATABASE_URL)
+    throw new Error(
+      "This site has no database yet, so posts can only be managed on the owner's computer",
+    );
   const sql = neon(process.env.DATABASE_URL);
   return (text, params) => sql.query(text, params);
 };
 
 const prepare = async () => {
   await run(TABLE, []);
+  const files = await readPostFiles();
   await Promise.all(
-    seedPosts.map(({ slug, publishedAt, ...post }) =>
-      run(SEED, [slug, JSON.stringify(post), publishedAt]),
+    files.map(({ slug, live, published_at }) =>
+      run(SEED, [slug, JSON.stringify(live), published_at]),
     ),
   );
 };

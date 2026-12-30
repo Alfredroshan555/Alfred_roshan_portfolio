@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { query } from "./db.mjs";
+import { hasDatabase, query } from "./db.mjs";
+import { readPostFiles } from "./files.mjs";
 import { post as postSchema } from "./schema.mjs";
 
 const minutes = (content) =>
@@ -19,6 +20,12 @@ const present = (row, post, { withContent }) => {
   };
 };
 
+// Called with the row after a post goes live or comes down.
+let afterPublishing = async () => {};
+export const onPublishing = (listener) => {
+  afterPublishing = listener;
+};
+
 const find = async (slug) => {
   const [row] = await query("SELECT * FROM posts WHERE slug = $1", [slug]);
   return row;
@@ -32,18 +39,23 @@ const mustFind = async (slug) => {
 
 // ---------- Public site ----------
 export const listLive = async () => {
-  const rows = await query(
-    "SELECT * FROM posts WHERE live IS NOT NULL ORDER BY published_at DESC, slug DESC",
-  );
+  const rows = hasDatabase()
+    ? await query(
+        "SELECT * FROM posts WHERE live IS NOT NULL ORDER BY published_at DESC, slug DESC",
+      )
+    : await readPostFiles();
   return rows.map((row) => present(row, row.live, { withContent: false }));
 };
 
 export const getLive = async (slug) => {
-  const row = await find(slug);
+  const row = hasDatabase()
+    ? await find(slug)
+    : (await readPostFiles()).find((post) => post.slug === slug);
   return row?.live ? present(row, row.live, { withContent: true }) : null;
 };
 
 export const getPreview = async (slug, token) => {
+  if (!hasDatabase()) return null; // files only hold published posts
   const row = await find(slug);
   if (!row || row.preview_token !== token) return null;
   const post = row.draft ?? row.live;
@@ -105,7 +117,10 @@ export const publish = async (slug, version) => {
      WHERE slug = $1 AND version = $2 AND draft IS NOT NULL RETURNING *`,
     [slug, version],
   );
-  if (row) return row;
+  if (row) {
+    await afterPublishing(row);
+    return row;
+  }
   const current = await mustFind(slug);
   throw new Error(
     current.draft ? CHANGED : "There is nothing to publish: no draft is waiting",
@@ -119,7 +134,10 @@ export const unpublish = async (slug) => {
      WHERE slug = $1 AND live IS NOT NULL RETURNING *`,
     [slug],
   );
-  if (row) return row;
+  if (row) {
+    await afterPublishing(row);
+    return row;
+  }
   await mustFind(slug);
   throw new Error("That post is not published");
 };

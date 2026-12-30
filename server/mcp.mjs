@@ -119,7 +119,9 @@ const buildServer = (site) => {
     async ({ slug: id, version }) =>
       describe(
         await posts.publish(id, version),
-        "Live. It can take a minute or two to show for everyone.",
+        process.env.BLOG_LOCAL
+          ? `Published on this computer and saved to content/blogs/${id}.md. It reaches the public site once that file is committed and deployed.`
+          : "Live. It can take a minute or two to show for everyone.",
       ),
   );
 

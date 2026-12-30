@@ -1,16 +1,42 @@
 # Blog CMS
 
-Claude writes and publishes blog posts through an MCP server that runs on Netlify
-next to the website. Posts are stored in Neon Postgres.
+Claude writes and publishes blog posts through an MCP server. Where posts are kept
+depends on whether Netlify has a `DATABASE_URL`:
+
+| | Without a database (now) | With a database (later) |
+|---|---|---|
+| Posts are stored in | `content/blogs/*.md` in this repository | Neon Postgres |
+| Where you write and publish | On your computer | From Claude, on the live site |
+| A post goes live when | Its file is committed and deployed | You approve it |
 
 | Address | What it does |
 |---|---|
-| `/api/mcp` | The MCP server Claude connects to. Needs the secret key |
 | `/api/posts` | Gives published posts to the website |
+| `/api/mcp` | The MCP server Claude connects to. Needs the secret key |
 
-## First-time setup
+## Now: posts as files
 
-Do steps 1 to 3 before deploying, or the blog pages will show an error.
+Deploying needs no database and no settings.
+
+1. Run `npm run api` and `npm start` in two terminals.
+2. Ask Claude, in this project, to write a post. Drafts stay in `.local-db` on your
+   computer.
+3. Approve it. Publishing saves the post to `content/blogs`.
+4. Commit that file and push it to `main`. Netlify deploys it.
+
+To connect Claude Code to the local MCP server, once, with `npm run api` running:
+
+```bash
+claude mcp add --transport http portfolio-blog-local http://127.0.0.1:3002/api/mcp --header "Authorization: Bearer local-development-key-not-for-production"
+```
+
+You can also edit the files by hand. Restart `npm run api` to pick up the changes.
+
+## Later: switching to the database
+
+No code changes are needed. Follow the steps below. The first visit copies every post
+in `content/blogs` into the database, and from then on the database is what counts:
+later edits to those files no longer show on the live site.
 
 1. **Database.** Create a project at [neon.com](https://neon.com) and copy its
    connection string (it starts with `postgresql://`).
@@ -30,8 +56,8 @@ Do steps 1 to 3 before deploying, or the blog pages will show an error.
    | `BLOG_MCP_TOKEN` | The secret key |
 
 4. **Deploy from GitHub.** The site must be linked to the repository. Uploading the
-   `build` folder by hand leaves the MCP server out. The first visit to the blog
-   creates the table and adds the two starter posts.
+   `build` folder by hand leaves the MCP server out. Settings only apply to new
+   deploys, so trigger one after step 3.
 5. **Connect Claude Code**, with your own domain and key. Use the exact address the
    site ends up on, with or without `www`:
 
@@ -50,7 +76,7 @@ draft and gives you a preview link. Ask for changes, then tell it to publish.
 - Publishing only works for the exact version you reviewed.
 - Unpublishing keeps the post as a draft. Nothing is ever deleted.
 
-## Working on it locally
+## Tests
 
-Run `npm run api` and `npm start` in two terminals. This uses a separate database in
-`.local-db`, never the real one. `npm run test:api` runs the tests.
+`npm run test:api` checks the MCP tools, both ways of storing posts, and that every file
+in `content/blogs` is valid. It never touches the real database.
