@@ -4,9 +4,22 @@
     {
       "name": "portfolio",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["start"],
+      "runtimeArgs": [
+        "start"
+      ],
       "port": 3000,
-      "env": { "BROWSER": "none" }
+      "env": {
+        "BROWSER": "none"
+      }
+    },
+    {
+      "name": "blog-api",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "api"
+      ],
+      "port": 3002
     }
   ]
 }
