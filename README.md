@@ -1,93 +1,57 @@
-# Alfred Roshan | Full-Stack Software Engineer Portfolio
+# Alfred Roshan | Portfolio
 
-Welcome to my professional portfolio! This project is a modern, high-performance web application designed to showcase my journey, skills, work experience, and personal products.
+My portfolio and blog. Built with Next.js, TypeScript and Tailwind CSS.
 
-## 🚀 Live Demo
+## Run it
 
-[Link to your hosted portfolio if available]
+Needs Node.js 22 or later.
 
----
+```bash
+npm install
+npm run dev
+```
 
-## 🛠️ Tech Stack & Architecture
+Then open http://localhost:3000. This also runs the blog's MCP server, at `/api/mcp`.
 
-This portfolio is built with a focus on **Visual Excellence**, **Performance**, and **Responsiveness**.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` / `npm start` | Production build, and serving it |
+| `npm run check` | Lint and types |
+| `npm test` | Blog tests |
 
-### Core Technologies
+## Tech
 
-- **React 18**: Used for building a component-based, modular UI.
-- **SCSS (Sass)**: Leveraged for advanced styling with variables, mixins, and nested rules for a clean design system.
-- **React Router 7**: Implemented for seamless client-side navigation between the Home and Projects pages.
+- **Next.js 16** (App Router) and **React 19**
+- **TypeScript**, strict
+- **Tailwind CSS 4**, with the design tokens in `src/styles/globals.css`
+- **Framer Motion** for animation
+- **React Hook Form**, **EmailJS** and **React Toastify** for the contact form
+- **Neon Postgres** or Markdown files for blog posts, managed through an MCP server
 
-### Key Libraries & Tools
+## Where things are
 
-- **Framer Motion**: Powering all high-end animations, including the glassmorphism effects, spring transitions, and the interactive dock.
-- **React Icons**: A comprehensive set of icons (Font Awesome, Simple Icons, etc.) for a modern look.
-- **React Hook Form**: Handles contact form logic with efficient, uncontrolled components.
-- **EmailJS**: Integrated for direct email communication from the contact section without a dedicated backend.
-- **React Toastify**: Provides elegant notifications for form submissions.
+| Folder | Contents |
+|---|---|
+| `src/app` | Routes: pages and API |
+| `src/components/home`, `blog`, `layout` | Parts of the pages |
+| `src/components/ui`, `motion` | Reusable building blocks |
+| `src/data` | The site's text: profile, experience, projects, workflow |
+| `src/hooks`, `src/lib` | Shared browser hooks and small functions |
+| `src/server/blog` | Blog storage, rules and MCP server. See its [README](src/server/blog/README.md) |
+| `content/blogs` | Published posts |
 
----
+## Development guidelines
 
-## ✨ Features
+Two Claude skills in `.claude/skills` describe how code is written here:
 
-- **Multi-page Navigation**: Dedicated Home and Projects pages for better content organization.
-- **Interactive Floating Dock**: A macOS-inspired dock for quick navigation across the site.
-- **Fluid Background**: A dynamic, animated background that follows the brand aesthetic.
-- **Glassmorphism Design**: Modern, translucent UI elements for a premium feel.
-- **Responsive Layout**: Optimized for all screen sizes from mobile to large desktop displays.
-- **Custom Cursor**: A unique interactive cursor implementation for enhanced UX.
+- `solid-principles`: SOLID for components and functions
+- `server-client-components`: what runs on the server and what in the browser
 
----
+## Deploying
 
-## 📁 Project Showcase
+Netlify builds the site from GitHub, using `netlify.toml`.
 
-The **Projects** section (accessible via the Dock) features several of my key works:
+## Contact
 
-- **Personal Task Scheduler**: A full-stack mobile application (React Native/Node.js).
-- **Financial Audit System**: A professional compliance tracking platform.
-- **EV Charging Backend**: Scalable microservices built with NestJS.
-- **Netflix Clone**: A UI-focused React implementation with Firebase.
-- **MingMorsel & BabyGuard**: Specialized products for food delivery and real-time monitoring.
-
----
-
-## 🛠️ Local Development
-
-To run this project locally:
-
-1. **Clone the repository**:
-
-   ```bash
-   git clone https://github.com/Alfredroshan555/Alfred-portfolio.git
-   ```
-
-2. **Navigate to the project directory**:
-
-   ```bash
-   cd Alfred-portfolio/Portfolio
-   ```
-
-3. **Install dependencies**:
-
-   ```bash
-   npm install
-   ```
-
-4. **Start the development server**:
-
-   ```bash
-   npm start
-   ```
-
-5. **Open the browser**:
-   Navigate to `http://localhost:3000`.
-
----
-
-## 📬 Contact
-
-Feel free to reach out via the Contact section on the website or connect with me on [GitHub](https://github.com/Alfredroshan555).
-
----
-
-© 2026 Alfred Roshan. Built with ❤️ and React.
+Use the contact form on the site, or [GitHub](https://github.com/Alfredroshan555).
