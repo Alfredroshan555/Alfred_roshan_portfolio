@@ -3,6 +3,11 @@
   command = "npm run build"
   publish = ".next"
 
+# The live site also updates what the assistant knows. If that fails, the site is
+# still deployed, and the assistant keeps what it knew.
+[context.production]
+  command = "(npm run knowledge:index || echo 'The assistant was not updated') && npm run build"
+
 [build.environment]
   NODE_VERSION = "22"
 

@@ -18,12 +18,12 @@ const TABLE = `
     );
   END $$`;
 
-/** Wraps a database so its table exists before the first query. */
-export const prepareDatabase = (run: RunQuery): RunQuery => {
+/** Wraps a database so `setup` has run once before the first query. */
+export const runAfterSetup = (run: RunQuery, setup: string): RunQuery => {
   let ready: Promise<unknown> | undefined;
 
   return async (text, params) => {
-    ready ??= run(TABLE).catch((error) => {
+    ready ??= run(setup).catch((error) => {
       ready = undefined; // try again on the next request
       throw error;
     });
@@ -31,3 +31,7 @@ export const prepareDatabase = (run: RunQuery): RunQuery => {
     return run(text, params);
   };
 };
+
+/** Wraps a database so the posts table exists before the first query. */
+export const prepareDatabase = (run: RunQuery): RunQuery =>
+  runAfterSetup(run, TABLE);
