@@ -11,9 +11,20 @@ export function ChatLog({ messages, error, answering, ask, retry }: Chat) {
   const logRef = useRef<HTMLDivElement>(null);
   const waiting = answering && messages.at(-1)?.role === "user";
 
+  const started = messages.length > 0; // until then, the greeting stays in view
+
   useEffect(() => {
-    logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
-  }, [messages, error]);
+    if (started) logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
+  }, [started, messages, error]);
+
+  // The keyboard makes the log shorter, which would hide the latest message.
+  useEffect(() => {
+    const log = logRef.current;
+    if (!log || !started) return;
+    const observer = new ResizeObserver(() => log.scrollTo({ top: log.scrollHeight }));
+    observer.observe(log);
+    return () => observer.disconnect();
+  }, [started]);
 
   return (
     <div

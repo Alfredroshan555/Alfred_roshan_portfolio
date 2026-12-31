@@ -28,5 +28,5 @@ export interface Stat {
 export const stats: Stat[] = [
   { value: 6, suffix: "+", label: "Years shipping production apps" },
   { value: 10, suffix: "", label: "Years in the software industry" },
-  { value: 4, suffix: "M", label: "Users on platforms I've led" },
+  { value: 4, suffix: "M", label: "Users on platforms I've built" },
 ];
