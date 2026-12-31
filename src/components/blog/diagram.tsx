@@ -43,7 +43,7 @@ function DiagramBox({ label, x, y, w, h, style = "box" }: Box) {
 /**
  * Draws a diagram from data: labelled boxes and the lines between them. The
  * format is checked when a post is saved (src/server/blog/schema.ts). Inline
- * SVG, so it follows the light and dark theme.
+ * SVG, so it follows the site's colours.
  */
 export function Diagram({
   alt,

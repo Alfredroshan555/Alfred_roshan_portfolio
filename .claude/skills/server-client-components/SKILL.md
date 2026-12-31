@@ -102,11 +102,10 @@ Don't add them to a static page: move that case to its own route, as previews do
 
 The first browser render must match the server's HTML.
 
-- Values only the browser knows (theme, scroll position, media queries) are read
-  with `useSyncExternalStore` and a server snapshot, or after mounting. See
-  `src/hooks/use-theme.ts`.
-- The theme is set by an inline script before paint. That is why `<html>` has
-  `suppressHydrationWarning`. Don't use that attribute to hide other mismatches.
+- Values only the browser knows (scroll position, media queries, local storage) are
+  read with `useSyncExternalStore` and a server snapshot, or after mounting.
+- The site is dark only. Its colours are in `src/styles/globals.css`, so don't add
+  `dark:` classes or read the visitor's colour scheme.
 - With reduced motion, keep `initial` the same and change only the transition.
   Changing `initial` leaves content stuck at opacity 0. Use `useMotionTransition` from
   `src/components/motion/use-motion-transition.ts`.
@@ -126,5 +125,5 @@ The first browser render must match the server's HTML.
    a browser-only library?
 2. Could a smaller piece hold the directive?
 3. Does `npm run build` still list `/`, `/blogs` and `/blogs/[slug]` as static?
-4. Is the browser console free of hydration warnings, in light and dark?
+4. Is the browser console free of hydration warnings?
 5. Does anything private travel in props?

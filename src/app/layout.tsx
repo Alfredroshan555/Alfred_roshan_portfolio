@@ -1,10 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Outfit } from "next/font/google";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { ScrollProgress } from "@/components/motion/scroll-progress";
-import { themeScript } from "@/lib/theme";
 import "@/styles/globals.css";
 
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
@@ -25,20 +24,18 @@ export const metadata: Metadata = {
   icons: { icon: "/favicon.ico", apple: "/logo192.png" },
 };
 
+// The browser's own toolbar, matched to --bg in globals.css.
+export const viewport: Viewport = { themeColor: "#0c0c0d", colorScheme: "dark" };
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // themeScript sets data-theme before React starts, so it differs from the
-    // server's HTML. data-scroll-behavior keeps page changes from scrolling
-    // smoothly; links within a page still do.
+    // data-scroll-behavior keeps page changes from scrolling smoothly; links
+    // within a page still do.
     <html
       lang="en"
       data-scroll-behavior="smooth"
       className={`${outfit.variable} ${jetBrainsMono.variable}`}
-      suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body>
         <ScrollProgress />
         <SiteHeader />

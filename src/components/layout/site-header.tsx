@@ -12,7 +12,6 @@ import { useHeaderVisibility } from "@/hooks/use-header-visibility";
 import { cn } from "@/lib/cn";
 import { iconButtonClass } from "./icon-button-class";
 import { PrimaryNav } from "./primary-nav";
-import { ThemeToggle } from "./theme-toggle";
 
 const sectionIds = navLinks.map((link) => link.sectionId);
 
@@ -58,7 +57,6 @@ export function SiteHeader() {
         />
 
         <div className="flex items-center gap-2">
-          <ThemeToggle />
           <ButtonLink href="/#contact" size="sm" className="max-md:hidden">
             Let&apos;s talk
           </ButtonLink>

@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { toast, ToastContainer } from "react-toastify";
 import { Button } from "@/components/ui/button";
-import { useTheme } from "@/hooks/use-theme";
 import { cn } from "@/lib/cn";
 import {
   sendContactMessage,
@@ -32,7 +31,6 @@ function Field({ label, error, className, children }: FieldProps) {
 }
 
 export function ContactForm() {
-  const { theme } = useTheme();
   const {
     register,
     handleSubmit,
@@ -53,7 +51,7 @@ export function ContactForm() {
 
   return (
     <>
-      <ToastContainer position="bottom-right" theme={theme} />
+      <ToastContainer position="bottom-right" theme="dark" />
       <form
         onSubmit={handleSubmit(onSubmit)}
         noValidate
