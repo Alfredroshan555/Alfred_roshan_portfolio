@@ -6,6 +6,7 @@ export const profile = {
   location: "Kochi, Kerala, India",
   github: "https://github.com/Alfredroshan555/",
   linkedin: "https://www.linkedin.com/in/alfred-roshan-698913195/",
+  x: "https://x.com/alfredRoshan98",
   resume: "/Alfred_Roshan.pdf",
 } as const;
 

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 import { FiArrowUp, FiFileText } from "react-icons/fi";
 import { Container } from "@/components/ui/container";
 import { ExternalLink } from "@/components/ui/external-link";
@@ -16,6 +17,7 @@ interface FooterLink {
 const links: FooterLink[] = [
   { label: "GitHub", href: profile.github, icon: <FaGithub /> },
   { label: "LinkedIn", href: profile.linkedin, icon: <FaLinkedinIn /> },
+  { label: "X", href: profile.x, icon: <FaXTwitter /> },
   { label: "Résumé", href: profile.resume, icon: <FiFileText /> },
 ];
 

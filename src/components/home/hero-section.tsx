@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { FaGithub, FaLinkedinIn } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 import { FiArrowRight, FiArrowUpRight } from "react-icons/fi";
 import { CountUp } from "@/components/motion/count-up";
 import { FadeIn } from "@/components/motion/fade-in";
@@ -85,6 +86,7 @@ function HeroCopy() {
             href={profile.linkedin}
             icon={<FaLinkedinIn />}
           />
+          <SocialLink label="X" href={profile.x} icon={<FaXTwitter />} />
         </span>
       </FadeIn>
 
