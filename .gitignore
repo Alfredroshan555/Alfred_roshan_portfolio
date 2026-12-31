@@ -7,5 +7,6 @@ next-env.d.ts
 # local only
 .env
 .env.*
+!.env.example
 .local-db
 .netlify

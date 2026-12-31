@@ -18,6 +18,7 @@ Then open http://localhost:3000. This also runs the blog's MCP server, at `/api/
 | `npm run dev` | Development server |
 | `npm run build` / `npm start` | Production build, and serving it |
 | `npm run check` | Lint and types |
+| `npm run db:check` | Connects to the Neon database in `.env`, and sets it up if it is new |
 | `npm test` | Blog tests |
 
 ## Tech
@@ -51,6 +52,7 @@ Two Claude skills in `.claude/skills` describe how code is written here:
 ## Deploying
 
 Netlify builds the site from GitHub, using `netlify.toml`.
+To connect the Neon database, see the [blog README](src/server/blog/README.md).
 
 ## Contact
 

@@ -8,6 +8,7 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { createBlog, type Blog } from "@/server/blog/blog";
 import { prepareDatabase } from "@/server/blog/database";
 import { createFilePosts, type FilePosts } from "@/server/blog/file-posts";
+import { createHealthHandler } from "@/server/blog/health-api";
 import { createMcpHandlerFor } from "@/server/blog/mcp";
 import { createPostsHandler } from "@/server/blog/posts-api";
 import { post as postSchema, slug as slugSchema, type Post } from "@/server/blog/schema";
@@ -120,6 +121,22 @@ test("without a database, the site shows the post files", async () => {
 });
 
 test("a new database starts with the post files", () => checkStarterPosts(databaseBlog()));
+
+test("health says which storage is in use, and hides why it failed", async () => {
+  const good = await createHealthHandler({
+    storage: "neon",
+    getBlog: async () => databaseBlog(),
+  })();
+  assert.equal(good.status, 200);
+  assert.deepEqual(await good.json(), { status: "ok", storage: "neon", posts: 2 });
+
+  const bad = await createHealthHandler({
+    storage: "neon",
+    getBlog: () => Promise.reject(new Error("password in here")),
+  })();
+  assert.equal(bad.status, 503);
+  assert.deepEqual(await bad.json(), { status: "error", storage: "neon" });
+});
 
 test("publishing saves a file, unpublishing removes it", async () => {
   const client = await connect(databaseBlog(files.save));

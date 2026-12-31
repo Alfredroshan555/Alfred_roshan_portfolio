@@ -1,14 +1,14 @@
 // Decides what the blog runs on. Everything else receives it ready-made.
 import "server-only";
 import { join } from "node:path";
-import { neon } from "@neondatabase/serverless";
 import { revalidatePath } from "next/cache";
 import { createBlog, type Blog } from "./blog";
 import { prepareDatabase } from "./database";
 import { createFilePosts } from "./file-posts";
+import { createHealthHandler } from "./health-api";
 import { createMcpHandlerFor } from "./mcp";
+import { connectToNeon } from "./neon";
 import { createSqlPosts } from "./sql-posts";
-import type { RunQuery } from "./types";
 
 const LOCAL_KEY = "local-development-key-not-for-production";
 const isDevelopment = process.env.NODE_ENV === "development";
@@ -24,9 +24,9 @@ const refreshPages = (slug: string) => {
 };
 
 const productionBlog = (connectionString: string): Blog => {
-  const sql = neon(connectionString);
-  const run: RunQuery = (text, params) => sql.query(text, params);
-  const posts = createSqlPosts(prepareDatabase(run, files));
+  const posts = createSqlPosts(
+    prepareDatabase(connectToNeon(connectionString), files),
+  );
   return createBlog({
     published: posts,
     authoring: posts,
@@ -62,6 +62,14 @@ export const getBlog = () => {
   });
   return blog;
 };
+
+const storageName = () => {
+  if (isDevelopment) return "local";
+  return process.env.DATABASE_URL ? "neon" : "files";
+};
+
+export const getHealthHandler = () =>
+  createHealthHandler({ storage: storageName(), getBlog });
 
 /**
  * The posts to prerender in a build. None in development: `next dev` asks from a
