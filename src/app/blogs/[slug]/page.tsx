@@ -4,7 +4,7 @@ import { cache } from "react";
 import { PostArticle } from "@/components/blog/post-article";
 import { ReadNext } from "@/components/blog/read-next";
 import { PageContainer } from "@/components/layout/page-container";
-import { getBlog, listPrerenderedSlugs } from "@/server/blog/container";
+import { getBlog } from "@/server/blog/container";
 
 const READ_NEXT = 2;
 
@@ -12,7 +12,7 @@ export const revalidate = 60;
 
 // Posts published later are added on their first visit.
 export const generateStaticParams = async () =>
-  (await listPrerenderedSlugs()).map((slug) => ({ slug }));
+  (await (await getBlog()).listLive()).map(({ slug }) => ({ slug }));
 
 // Shared by the metadata and the page, so a post is read once.
 const loadPost = cache(async (slug: string) => {

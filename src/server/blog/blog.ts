@@ -10,9 +10,7 @@ import type {
 } from "./types";
 
 interface BlogDependencies {
-  published: PublishedPosts;
-  /** Left out while the site has no database. Posts are then read-only. */
-  authoring?: PostAuthoring;
+  posts: PublishedPosts & PostAuthoring;
   /** Called with the row after a post goes live or comes down. */
   afterPublishing?: (row: PostRow) => Promise<void> | void;
 }
@@ -59,21 +57,9 @@ export const statusOf = ({ live, draft }: Pick<PostRow, "live" | "draft">) => {
   return draft ? "published, with unpublished changes" : "published";
 };
 
-export const createBlog = ({
-  published,
-  authoring,
-  afterPublishing,
-}: BlogDependencies) => {
-  const store = () => {
-    if (!authoring)
-      throw new Error(
-        "This site has no database yet, so posts can only be managed on the owner's computer",
-      );
-    return authoring;
-  };
-
+export const createBlog = ({ posts, afterPublishing }: BlogDependencies) => {
   const getForEditing = async (slug: string) => {
-    const row = await store().findAny(slug);
+    const row = await posts.findAny(slug);
     if (!row) throw new Error(`There is no post with the slug "${slug}"`);
     return row;
   };
@@ -81,10 +67,10 @@ export const createBlog = ({
   return {
     // ---------- Public site ----------
     listLive: async (): Promise<PostSummary[]> =>
-      (await published.list()).map((row) => toSummary(row, row.live)),
+      (await posts.list()).map((row) => toSummary(row, row.live)),
 
     getLive: async (slug: string): Promise<PostDetail | null> => {
-      const row = await published.find(slug);
+      const row = await posts.find(slug);
       return row ? toDetail(row, row.live) : null;
     },
 
@@ -92,7 +78,7 @@ export const createBlog = ({
       slug: string,
       token: string,
     ): Promise<PostPreview | null> => {
-      const row = await authoring?.findAny(slug);
+      const row = await posts.findAny(slug);
       if (!row || row.preview_token !== token) return null;
       return {
         ...toDetail(row, editablePost(row)),
@@ -101,12 +87,12 @@ export const createBlog = ({
     },
 
     // ---------- Authoring ----------
-    listAll: async () => store().listAll(),
+    listAll: async () => posts.listAll(),
 
     getForEditing,
 
     createDraft: async (slug: string, fields: unknown) => {
-      const row = await store().insertDraft(slug, postSchema.parse(fields));
+      const row = await posts.insertDraft(slug, postSchema.parse(fields));
       if (!row)
         throw new Error(
           `A post with the slug "${slug}" already exists. Use update_post or pick another slug`,
@@ -119,13 +105,13 @@ export const createBlog = ({
     updateDraft: async (slug: string, changes: Partial<Post>) => {
       const current = await getForEditing(slug);
       const post = postSchema.parse({ ...editablePost(current), ...changes });
-      const row = await store().replaceDraft(slug, post, current.version);
+      const row = await posts.replaceDraft(slug, post, current.version);
       if (!row) throw new Error(CHANGED);
       return row;
     },
 
     publish: async (slug: string, version: number) => {
-      const row = await store().publish(slug, version);
+      const row = await posts.publish(slug, version);
       if (!row) {
         const current = await getForEditing(slug);
         throw new Error(
@@ -139,7 +125,7 @@ export const createBlog = ({
     },
 
     unpublish: async (slug: string) => {
-      const row = await store().unpublish(slug);
+      const row = await posts.unpublish(slug);
       if (!row) {
         await getForEditing(slug);
         throw new Error("That post is not published");

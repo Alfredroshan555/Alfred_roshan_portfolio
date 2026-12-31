@@ -35,7 +35,7 @@ export interface PostRow {
   published_at: string | Date | null;
 }
 
-/** All the website needs. Files and the database both provide it. */
+/** All the website needs. */
 export interface PublishedPosts {
   /** Newest first. */
   list(): Promise<PublishedRow[]>;

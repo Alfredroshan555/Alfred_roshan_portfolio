@@ -1,42 +1,28 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readdir } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { after, before, beforeEach, test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { createBlog, type Blog } from "@/server/blog/blog";
 import { prepareDatabase } from "@/server/blog/database";
-import { createFilePosts, type FilePosts } from "@/server/blog/file-posts";
 import { createHealthHandler } from "@/server/blog/health-api";
 import { createMcpHandlerFor } from "@/server/blog/mcp";
 import { createPostsHandler } from "@/server/blog/posts-api";
-import { post as postSchema, slug as slugSchema, type Post } from "@/server/blog/schema";
+import type { Post } from "@/server/blog/schema";
 import { createSqlPosts } from "@/server/blog/sql-posts";
-import type { PostRow } from "@/server/blog/types";
+import type { PostRow, RunQuery } from "@/server/blog/types";
 
 const KEY = "t".repeat(40);
 const SITE = "https://site.test";
 const database = new PGlite();
 
-let folder: string;
-let files: FilePosts;
+const run: RunQuery = async (text, params) =>
+  (await database.query<Record<string, unknown>>(text, params)).rows;
 
-const databaseBlog = (afterPublishing?: (row: PostRow) => Promise<void>) => {
-  const posts = createSqlPosts(
-    prepareDatabase(
-      async (text, params) =>
-        (await database.query<Record<string, unknown>>(text, params)).rows,
-      files,
-    ),
-  );
-  return createBlog({ published: posts, authoring: posts, afterPublishing });
-};
-
-const filesBlog = () => createBlog({ published: files });
+const databaseBlog = (afterPublishing?: (row: PostRow) => void) =>
+  createBlog({ posts: createSqlPosts(prepareDatabase(run)), afterPublishing });
 
 const mcpFor = (blog: Blog, key: string | undefined = KEY) =>
-  createMcpHandlerFor({ blog, key, publishedNote: () => "Live." });
+  createMcpHandlerFor({ blog, key, publishedNote: "Live." });
 
 const get = async (blog: Blog, query = "") => {
   const response = await createPostsHandler(blog)(
@@ -79,28 +65,21 @@ const sample: Post = {
 const draft = { ...sample, slug: "rag-architecture", title: "RAG architecture explained" };
 
 before(async () => {
-  // Checked first, against the real folder.
-  const real = await createFilePosts(join(process.cwd(), "content", "blogs")).list();
-  assert.ok(real.length > 0);
-  for (const { slug, live } of real) {
-    slugSchema.parse(slug);
-    assert.deepEqual(postSchema.parse(live), live, slug);
-  }
-
-  folder = await mkdtemp(join(tmpdir(), "blog-test-"));
-  files = createFilePosts(folder);
+  assert.deepEqual((await get(databaseBlog())).body, []); // a new database
   for (const [slug, day] of [["older-post", 1], ["newer-post", 2]] as const)
-    await files.save({ slug, live: sample, published_at: `2026-01-0${day}T00:00:00Z` });
+    await run(
+      `INSERT INTO posts (slug, live, preview_token, published_at)
+       VALUES ($1, $2::text::jsonb, 'token', $3::text::timestamptz)`,
+      [slug, JSON.stringify(sample), `2026-01-0${day}T00:00:00Z`],
+    );
 });
 
-beforeEach(async () => {
-  await get(databaseBlog()); // creates the table
-  await database.query("DELETE FROM posts WHERE slug = 'rag-architecture'");
-});
+beforeEach(() => run("DELETE FROM posts WHERE slug = 'rag-architecture'"));
 
 after(() => database.close());
 
-const checkStarterPosts = async (blog: Blog) => {
+test("the site shows published posts from the database", async () => {
+  const blog = databaseBlog();
   const { body } = await get(blog);
   assert.deepEqual(body.map((p: { slug: string }) => p.slug), ["newer-post", "older-post"]);
   assert.equal(body[0].content, undefined);
@@ -110,17 +89,7 @@ const checkStarterPosts = async (blog: Blog) => {
   assert.deepEqual(one.body.cover, sample.cover);
   assert.equal((await get(blog, "?slug=missing-post")).status, 404);
   assert.equal((await get(blog, "?slug=../package")).status, 404);
-};
-
-test("without a database, the site shows the post files", async () => {
-  const blog = filesBlog();
-  await checkStarterPosts(blog);
-  assert.equal((await get(blog, "?slug=older-post&preview=x")).status, 404);
-  const client = await connect(blog);
-  assert.match((await call(client, "create_draft", draft)).error, /no database yet/);
 });
-
-test("a new database starts with the post files", () => checkStarterPosts(databaseBlog()));
 
 test("health says which storage is in use, and hides why it failed", async () => {
   const good = await createHealthHandler({
@@ -138,20 +107,21 @@ test("health says which storage is in use, and hides why it failed", async () =>
   assert.deepEqual(await bad.json(), { status: "error", storage: "neon" });
 });
 
-test("publishing saves a file, unpublishing removes it", async () => {
-  const client = await connect(databaseBlog(files.save));
+test("pages are refreshed when a post goes live or comes down", async () => {
+  const refreshed: [string, boolean][] = [];
+  const client = await connect(
+    databaseBlog(({ slug, live }) => void refreshed.push([slug, Boolean(live)])),
+  );
   const { version } = await call(client, "create_draft", draft);
-  assert.equal((await readdir(folder)).length, 2);
+  assert.deepEqual(refreshed, []);
   await call(client, "publish_post", { slug: draft.slug, version });
-  const { slug, ...fields } = draft;
-  assert.deepEqual((await files.list())[0]?.live, fields);
-  await call(client, "unpublish_post", { slug });
-  assert.equal((await readdir(folder)).length, 2);
+  await call(client, "unpublish_post", { slug: draft.slug });
+  assert.deepEqual(refreshed, [[draft.slug, true], [draft.slug, false]]);
 });
 
 test("MCP needs the right key", async () => {
   const ask = (key: string | undefined, authorization?: string) =>
-    createMcpHandlerFor({ blog: filesBlog(), key, publishedNote: () => "" })(
+    createMcpHandlerFor({ blog: databaseBlog(), key, publishedNote: "" })(
       new Request(`${SITE}/api/mcp`, {
         method: "POST",
         headers: authorization ? { Authorization: authorization } : {},

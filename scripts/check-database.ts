@@ -1,9 +1,7 @@
 // npm run db:check
-// Connects to the database in DATABASE_URL, creating and filling the posts table
-// if it is new, and says what is in it. Existing posts are never changed.
-import { join } from "node:path";
+// Connects to the database in DATABASE_URL, creating the posts table if it is new,
+// and says what is in it. Existing posts are never changed.
 import { prepareDatabase } from "@/server/blog/database";
-import { createFilePosts } from "@/server/blog/file-posts";
 import { connectToNeon } from "@/server/blog/neon";
 import { createSqlPosts } from "@/server/blog/sql-posts";
 
@@ -12,8 +10,7 @@ const check = async () => {
   if (!connectionString)
     throw new Error("DATABASE_URL is not set. Add it to .env, as in .env.example");
 
-  const files = createFilePosts(join(process.cwd(), "content", "blogs"));
-  const query = prepareDatabase(connectToNeon(connectionString), files);
+  const query = prepareDatabase(connectToNeon(connectionString));
   const posts = await createSqlPosts(query).listAll();
 
   console.log(`Connected. The posts table has ${posts.length} posts:`);

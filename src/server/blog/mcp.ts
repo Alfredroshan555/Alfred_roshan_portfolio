@@ -17,7 +17,7 @@ interface McpOptions {
   /** Used in links to blog. Defaults to the address of the request. */
   siteUrl?: string;
   /** What to tell the owner once a post is published. */
-  publishedNote: (slug: string) => string;
+  publishedNote: string;
 }
 
 const MIN_KEY_LENGTH = 32;
@@ -142,7 +142,7 @@ const buildServer = (
     async ({ slug: id, version }) =>
       describe(
         await blog.publish(id, version),
-        publishedNote(id),
+        publishedNote,
       ),
   );
 

@@ -16,7 +16,7 @@ with `app/getting-started/server-and-client-components.md`.
 
 | The component needs | Use |
 |---|---|
-| Posts, files, database, secrets | Server |
+| Posts, database, secrets | Server |
 | Static text, layout, links, images, SVG | Server |
 | `useState`, `useEffect`, event handlers | Client |
 | `window`, `localStorage`, observers, clipboard | Client |
@@ -83,8 +83,6 @@ Props from server to client are serialised into the page.
   the build. Do the same in any new module that touches secrets.
 - Need the data twice in one render, such as in `generateMetadata` and the page?
   Wrap the loader in React's `cache`.
-- **`generateStaticParams` runs in a separate process under `next dev`.** Get slugs from
-  `listPrerenderedSlugs()`, never from `getBlog()`, or the local database is opened twice.
 - `params` and `searchParams` are promises. Await them.
 
 ## Static by default

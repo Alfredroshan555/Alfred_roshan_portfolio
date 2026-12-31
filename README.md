@@ -4,7 +4,7 @@ My portfolio and blog. Built with Next.js, TypeScript and Tailwind CSS.
 
 ## Run it
 
-Needs Node.js 22 or later.
+Needs Node.js 22 or later, and a `.env` file with the settings in `.env.example`.
 
 ```bash
 npm install
@@ -28,7 +28,7 @@ Then open http://localhost:3000. This also runs the blog's MCP server, at `/api/
 - **Tailwind CSS 4**, with the design tokens in `src/styles/globals.css`
 - **Framer Motion** for animation
 - **React Hook Form**, **EmailJS** and **React Toastify** for the contact form
-- **Neon Postgres** or Markdown files for blog posts, managed through an MCP server
+- **Neon Postgres** for blog posts, managed through an MCP server
 
 ## Where things are
 
@@ -40,7 +40,6 @@ Then open http://localhost:3000. This also runs the blog's MCP server, at `/api/
 | `src/data` | The site's text: profile, experience, projects, workflow |
 | `src/hooks`, `src/lib` | Shared browser hooks and small functions |
 | `src/server/blog` | Blog storage, rules and MCP server. See its [README](src/server/blog/README.md) |
-| `content/blogs` | Published posts |
 
 ## Development guidelines
 
