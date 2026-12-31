@@ -1,16 +1,7 @@
+# Netlify detects Next.js and adds its runtime for pages, images and /api routes.
 [build]
   command = "npm run build"
-  publish = "build"
+  publish = ".next"
 
 [build.environment]
   NODE_VERSION = "22"
-
-[functions]
-  directory = "netlify/functions"
-  included_files = ["content/blogs/*.md"]
-
-# Lets links straight to a page, such as /blogs/mcp-architecture, load the app.
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
